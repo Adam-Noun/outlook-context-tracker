@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outlook Conversation Triage Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <p class="eyebrow">Customer Success Copilot</p>
+          <h1>Conversation Triage</h1>
+        </div>
+        <span class="thread-count" id="threadCount">0 threads</span>
+      </div>
+
+      <div class="search-panel card">
+        <label class="field-label" for="searchInput">Search Conversations</label>
+        <input id="searchInput" type="text" placeholder="Search by subject, contact, company..." />
+
+        <section class="card connected-systems-card">
+          <div class="card-header">
+            <h3>Connected Systems</h3>
+            <span class="mini-tag">Pilot Shell</span>
+          </div>
+
+          <div id="userProfileSummary" class="profile-summary"></div>
+          <div id="connectedSystemsList" class="connected-systems-list"></div>
+        </section>
+
+
+        <div class="filter-grid">
+          <div>
+            <label class="field-label" for="riskFilter">Risk</label>
+            <select id="riskFilter">
+              <option value="all">All</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="urgencyFilter">Urgency</label>
+            <select id="urgencyFilter">
+              <option value="all">All</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="priorityFilter">Priority</label>
+            <select id="priorityFilter">
+              <option value="all">All</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="sortSelect">Sort By</label>
+            <select id="sortSelect">
+              <option value="smart-desc">Smart Score: High to Low</option>
+              <option value="smart-asc">Smart Score: Low to High</option>
+              <option value="priority-desc">Priority: High to Low</option>
+              <option value="priority-asc">Priority: Low to High</option>
+              <option value="risk-desc">Risk: High to Low</option>
+              <option value="risk-asc">Risk: Low to High</option>
+              <option value="urgency-desc">Urgency: High to Low</option>
+              <option value="urgency-asc">Urgency: Low to High</option>
+              <option value="subject-asc">Subject: A to Z</option>
+              <option value="subject-desc">Subject: Z to A</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="clearFiltersBtn" class="secondary-btn full-width">Clear Filters</button>
+      </div>
+
+      <div id="threadList" class="thread-list"></div>
+    </aside>
+
+    <main class="main-content">
+      <div class="recommendation-banner card clickable" id="recommendationBanner">
+        <div class="card-header">
+          <h3>Top Recommended Thread</h3>
+          <span class="mini-tag">AI Ranked</span>
+        </div>
+        <p id="recommendedSubject">No recommendation yet</p>
+        <p id="recommendedReason" class="muted-text">Run the app to evaluate thread priority.</p>
+        <div class="recommendation-score">
+          <span>Smart Score</span>
+          <strong id="recommendedScore">--</strong>
+        </div>
+      </div>
+
+      <section class="hero card">
+        <div class="hero-left">
+          <p class="eyebrow">Selected Conversation</p>
+          <h2 id="threadSubject">Choose a thread</h2>
+          <div class="hero-meta">
+            <span class="badge status" id="threadStatus">Status</span>
+            <span class="badge priority" id="threadPriority">Priority</span>
+            <span class="badge workflow-status" id="threadWorkflowStatus">Workflow</span>
+            <span class="smart-score-badge" id="threadSmartScore">Smart Score: --</span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="message-stat">
+            <span class="message-stat-label">Thread Size</span>
+            <strong id="messageCount">0 messages</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <div class="left-column">
+          <section class="thread-summary card">
+            <div class="card-header">
+              <h3>AI Summary</h3>
+              <span class="mini-tag">Generated Context</span>
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-block">
+                <div class="summary-label">What’s Happening</div>
+                <p id="summaryWhat">Select a thread to see a structured summary.</p>
+              </div>
+
+              <div class="summary-block">
+                <div class="summary-label">Why This Matters Now</div>
+                <p id="summaryWhy">No summary insight available yet.</p>
+              </div>
+
+              <div class="summary-block">
+                <div class="summary-label">Recommended Focus</div>
+                <p id="summaryFocus">No recommended focus yet.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Signal Snapshot</h3>
+              <span class="mini-tag">Thread Intelligence</span>
+            </div>
+            <div class="signal-grid">
+              <div class="signal-card">
+                <span class="signal-label">Sentiment</span>
+                <div id="signalSentiment" class="intel-badge sentiment">Sentiment: --</div>
+              </div>
+              <div class="signal-card">
+                <span class="signal-label">Risk</span>
+                <div id="signalRisk" class="intel-badge risk">Risk: --</div>
+              </div>
+              <div class="signal-card">
+                <span class="signal-label">Urgency</span>
+                <div id="signalUrgency" class="intel-badge urgency">Urgency: --</div>
+              </div>
+              <div class="signal-card">
+                <span class="signal-label">Smart Score</span>
+                <div id="signalSmartScore" class="smart-score-badge">Smart Score: --</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Email Thread</h3>
+              <span class="mini-tag">Conversation View</span>
+            </div>
+            <div id="emailChainList" class="email-chain-list">
+              <div class="empty-state">No email chain available.</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Workflow Timeline</h3>
+              <span class="mini-tag">Actions + History</span>
+            </div>
+            <div id="timelineList" class="timeline-list">
+              <div class="empty-state">No timeline activity available.</div>
+            </div>
+          </section>
+        </div>
+
+        <div class="right-column">
+          <section class="card">
+            <div class="card-header">
+              <h3>Contact Snapshot</h3>
+              <span class="mini-tag">CRM Context</span>
+            </div>
+            <div id="contactSnapshot" class="contact-snapshot">
+              <p>No contact selected</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Relationship Context</h3>
+              <span class="mini-tag">Account Signal</span>
+            </div>
+            <p id="relationshipContext">No relationship context available.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Next Recommended Follow-Up</h3>
+              <span class="mini-tag">Suggested Response Goal</span>
+            </div>
+            <p id="followUp">No follow-up recommendation available.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Action Items</h3>
+              <span class="mini-tag">Detected Commitments</span>
+            </div>
+            <ul id="actionItems" class="action-items"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Score Breakdown</h3>
+              <span class="mini-tag">Scoring Logic</span>
+            </div>
+            <div id="scoreBreakdown" class="score-breakdown">
+              <div class="empty-state">No score breakdown available.</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Recommended Workflow Action</h3>
+              <span class="mini-tag">Decision Support</span>
+            </div>
+            <div id="recommendedWorkflowAction" class="recommended-workflow-action">
+              <div class="empty-state">No workflow recommendation available.</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Recommended Task Additions</h3>
+              <span class="mini-tag">Execution Guidance</span>
+            </div>
+            <div id="recommendedTasksBlock" class="recommended-tasks-block">
+              <div class="empty-state">No recommended task additions available.</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Coordination Guidance</h3>
+              <span class="mini-tag">Suggested Routing</span>
+            </div>
+            <div id="coordinationBlock" class="coordination-block">
+              <div class="empty-state">No coordination guidance available.</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Workflow Actions</h3>
+              <span class="mini-tag">Local Simulation</span>
+            </div>
+            <div class="action-button-group">
+              <button id="createTaskBtn" class="primary-btn">Create Follow-Up Task</button>
+              <button id="prepareMeetingBtn" class="secondary-btn">Prepare Meeting</button>
+              <button id="markWaitingBtn" class="secondary-btn">Mark as Waiting</button>
+              <button id="escalateBtn" class="danger-btn">Escalate Internally</button>
+            </div>
+            <p id="workflowStatusMessage" class="status-message"></p>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Private Notes</h3>
+              <span class="mini-tag">Local Only</span>
+            </div>
+            <textarea id="privateNotes" rows="5" placeholder="Capture account context, follow-up reminders, or internal notes..."></textarea>
+            <div class="inline-actions">
+              <button id="saveNotesBtn" class="primary-btn">Save Notes</button>
+              <span id="saveStatus" class="status-message"></span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>AI Reply Draft Composer</h3>
+              <span class="mini-tag">Scenario-Aware Drafting</span>
+            </div>
+
+            <label class="field-label" for="toneSelect">Tone</label>
+            <select id="toneSelect">
+              <option value="very-formal">Very Formal</option>
+              <option value="formal">Formal</option>
+              <option value="professional" selected>Professional</option>
+              <option value="neutral">Neutral</option>
+              <option value="warm">Warm</option>
+              <option value="friendly">Friendly</option>
+              <option value="concise">Concise</option>
+            </select>
+
+            <div class="inline-actions spaced-top">
+              <button id="generateDraftBtn" class="primary-btn">Generate Drafts</button>
+              <button id="resetVariationBtn" class="secondary-btn">Reset Current Variation</button>
+              <button id="copyDraftBtn" class="secondary-btn">Copy Draft</button>
+            </div>
+
+            <div id="variationTabs" class="variation-tabs"></div>
+
+            <textarea id="draftOutput" rows="12" placeholder="Generated draft variations will appear here."></textarea>
+
+            <div class="inline-actions wrap-actions">
+              <button id="shortenBtn" class="secondary-btn">Shorten</button>
+              <button id="expandBtn" class="secondary-btn">Expand</button>
+              <button id="moreFormalBtn" class="secondary-btn">More Formal</button>
+              <button id="friendlierBtn" class="secondary-btn">Friendlier</button>
+              <button id="bulletSummaryBtn" class="secondary-btn">Insert Bullet Summary</button>
+            </div>
+
+            <p id="draftStatus" class="status-message">Select a thread and generate drafts</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./script.js"></script>
+</body>
+</html>

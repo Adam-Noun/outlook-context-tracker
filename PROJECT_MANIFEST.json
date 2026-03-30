@@ -1,0 +1,92 @@
+{
+  "projectName": "Outlook Conversation Triage Demo",
+  "currentVersion": "v13.2",
+  "status": "active-development",
+  "sourceOfTruth": "repository-root-files",
+  "layout": "flat-root-level",
+  "description": "Frontend workflow assistant prototype/pilot focused on conversation triage, relationship intelligence, follow-up drafting, and coordination guidance.",
+  "productDirection": {
+    "primaryValue": [
+      "relationship intelligence",
+      "meeting/task coordination"
+    ],
+    "integrationOrder": [
+      "Outlook email",
+      "Calendar / tasks",
+      "CRM"
+    ],
+    "primaryPersonas": [
+      "Customer Success",
+      "Support / Service",
+      "Analyst / workflow-oriented internal users"
+    ]
+  },
+  "architecture": {
+    "frontendOnly": true,
+    "moduleSystem": "ES modules",
+    "dataSource": "data.json",
+    "persistence": "localStorage",
+    "backend": "none-confirmed",
+    "integrations": {
+      "outlook": false,
+      "calendarTasks": false,
+      "crm": false
+    }
+  },
+  "files": {
+    "index.html": {
+      "role": "Main application shell and DOM structure"
+    },
+    "styles.css": {
+      "role": "Application styling and layout"
+    },
+    "script.js": {
+      "role": "App initialization, event wiring, data loading, and UI refresh flow"
+    },
+    "render.js": {
+      "role": "Rendering logic for thread list, thread details, recommendations, and UI sections"
+    },
+    "state.js": {
+      "role": "In-memory application state management"
+    },
+    "storage.js": {
+      "role": "localStorage persistence helpers for notes, drafts, workflow state, and email UI state"
+    },
+    "drafts.js": {
+      "role": "Draft generation, variation handling, draft editing helpers, and draft state persistence"
+    },
+    "workflow.js": {
+      "role": "Workflow state handling and coordination recommendations"
+    },
+    "filters.js": {
+      "role": "Thread filtering, sorting, and recommended thread selection"
+    },
+    "scoring.js": {
+      "role": "Smart score calculation, weighting, and prioritization reasoning"
+    },
+    "intelligence.js": {
+      "role": "Scenario classification, customer concern extraction, and summary insight generation"
+    },
+    "normalize.js": {
+      "role": "Normalization utilities for participants, tasks, attachments, and related data structures"
+    },
+    "data.json": {
+      "role": "Mock/local thread dataset"
+    }
+  },
+  "rules": {
+    "roadmapIsNotImplementation": true,
+    "archiveIsSourceOfTruth": true,
+    "auditBeforeEdits": true,
+    "minimalChangesPreferred": true
+  },
+  "recommendedAiWorkflow": [
+    "inventory files",
+    "summarize files",
+    "map imports/exports",
+    "reconcile roadmap with code",
+    "wait for approval",
+    "apply minimal changes",
+    "report changed and unchanged files"
+  ]
+}
